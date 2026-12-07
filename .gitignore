@@ -8,3 +8,5 @@ imported_logs/
 
 *prompt*.txt
 *tree*.txt
+
+alertmanager/secrets/

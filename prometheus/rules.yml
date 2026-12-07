@@ -4,8 +4,41 @@ groups:
     rules:
       - alert: HighCPUUsage
         expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 90
-        for: 1m
+        for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High CPU usage detected on {{ $labels.instance }}"
+          summary: "CPU выше 90 % уже 5 минут"
+
+      # The root filesystem (docker, databases, backups, logs all live there on our hosts).
+      - alert: DiskSpaceHigh
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Диск / заполнен на {{ $value | printf \"%.0f\" }} %"
+
+      - alert: DiskSpaceCritical
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Диск / заполнен на {{ $value | printf \"%.0f\" }} % — сервисы скоро перестанут писать"
+
+      - alert: MemoryHigh
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Память занята на {{ $value | printf \"%.0f\" }} %"
+
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Не отвечает {{ $labels.job }}"
