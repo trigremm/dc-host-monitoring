@@ -48,7 +48,8 @@ Datasources (Prometheus, Loki) and the three dashboards (node-exporter full, doc
 Rules (`prometheus/rules.yml`): disk `/` over 80 % and 90 %, memory over 90 %, CPU over 90 %, a scrape target down.
 Alertmanager sends them to Telegram when both are set, otherwise it runs without a receiver as before:
 
-1. Bot token in `alertmanager/secrets/telegram_bot_token` (gitignored, one line, `chmod 600`).
+1. Bot token in `alertmanager/secrets/telegram_bot_token` (gitignored, one line). Alertmanager runs as `nobody`,
+   so give the file to that uid: `sudo chown 65534:65534 alertmanager/secrets/telegram_bot_token && sudo chmod 400 alertmanager/secrets/telegram_bot_token`.
 2. `ALERT_TELEGRAM_CHAT_ID` in `.env` — the user or group that pressed Start in the bot; `ALERT_HOST_NAME` names the host in messages.
 
-Then `make r`. The container log says `Telegram receiver on`.
+Then `make r`. The container log says `Telegram receiver on`; an unreadable token file is logged as `ERROR … cannot read it`.
