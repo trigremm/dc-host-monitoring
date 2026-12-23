@@ -75,8 +75,13 @@ services:
       - ./.docker_volumes/loki/data:/loki
       - ./.docker_volumes/loki/wal:/wal
       - ./.docker_volumes/loki/compactor:/loki/compactor
-    command: -config.file=/etc/loki/local-config.yaml -config.expand-env=true
+    command: -config.file=/etc/loki/local-config.yaml -config.expand-env=true -log.level=warn
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "1g"
+        max-file: "1"
 
   promtail:
     image: grafana/promtail:2.8.2
